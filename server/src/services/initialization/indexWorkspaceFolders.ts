@@ -45,12 +45,15 @@ export async function indexWorkspaceFolders(
   }
 
   // Scan for projects
-  const indexers = [
-    new HardhatIndexer(serverState, workspaceFileRetriever),
-    new FoundryIndexer(serverState, workspaceFileRetriever),
-    new TruffleIndexer(serverState, workspaceFileRetriever),
-    new ApeIndexer(serverState, workspaceFileRetriever),
-  ];
+  const indexers =
+    process.env.SOLIDITY_FORCE_FOUNDRY === "true"
+      ? [new FoundryIndexer(serverState, workspaceFileRetriever)]
+      : [
+          new HardhatIndexer(serverState, workspaceFileRetriever),
+          new FoundryIndexer(serverState, workspaceFileRetriever),
+          new TruffleIndexer(serverState, workspaceFileRetriever),
+          new ApeIndexer(serverState, workspaceFileRetriever),
+        ];
   const foundProjects: Project[] = [];
   await logger.trackTime("Indexing projects", async () => {
     for (const indexer of indexers) {
